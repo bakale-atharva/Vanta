@@ -401,6 +401,13 @@
       "skillPath": "skills/convex-verify/SKILL.md",
       "source": "convex/agent-skills",
       "sourceType": "github"
+    },
+    "eve": {
+      "commit": "9984f9d460a24ca5e157cdd92d9ced4729b3bc00",
+      "computedHash": "d21a15c5ff7a912e7aa9c4529d1b155b118b85c6c3d732c4f920aa6c46e6b5df",
+      "skillPath": "skills/eve/SKILL.md",
+      "source": "vercel/eve",
+      "sourceType": "github"
     }
   },
   "version": 2
