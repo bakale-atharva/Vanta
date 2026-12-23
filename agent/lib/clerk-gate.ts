@@ -148,10 +148,10 @@ function createDefaultAuthenticateRequest(): AuthenticateClerkRequest {
   };
 }
 
-function unauthorized(message = "Sign in to continue."): UnauthenticatedError {
+function unauthorized(): UnauthenticatedError {
   return new UnauthenticatedError({
     code: "authentication_required",
-    message,
+    message: UNAUTHENTICATED_ERROR_MESSAGE,
     challenges: BEARER_CHALLENGE,
   });
 }
@@ -201,7 +201,7 @@ export function createEveGateAuth(
     if (!auth.has({ plan: PRO_PLAN })) {
       throw new ForbiddenError({
         code: "pro_plan_required",
-        message: "A Vanta Pro subscription is required.",
+        message: PRO_PLAN_REQUIRED_MESSAGE,
         challenges: BEARER_CHALLENGE,
       });
     }
