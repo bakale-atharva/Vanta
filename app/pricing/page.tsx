@@ -13,7 +13,7 @@ export default function PricingPage() {
         </p>
       </div>
       <Suspense fallback={<p className="text-sm text-zinc-500">Loading plans…</p>}>
-        <PricingTable newSubscriptionRedirectUrl="/pricing/complete" />
+        <PricingTable newSubscriptionRedirectUrl="/chat" />
       </Suspense>
     </main>
   );

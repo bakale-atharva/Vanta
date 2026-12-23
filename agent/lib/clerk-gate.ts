@@ -1,10 +1,12 @@
 import { createClerkClient } from "@clerk/backend";
 import { ForbiddenError, UnauthenticatedError } from "eve/channels/auth";
 import type { EveAuthFn } from "eve/channels/eve";
-
-export const PRO_PLAN = "pro";
-
-const BEARER_CHALLENGE = [{ scheme: "Bearer" }] as const;
+import {
+  PRO_PLAN,
+  BEARER_CHALLENGE,
+  UNAUTHENTICATED_ERROR_MESSAGE,
+  PRO_PLAN_REQUIRED_MESSAGE,
+} from "./clerk-constants";
 
 export type ClerkGateEnvironment = Readonly<Record<string, string | undefined>>;
 
