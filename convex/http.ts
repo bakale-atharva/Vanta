@@ -1,183 +1,141 @@
-import { internalMutation, internalQuery } from "./_generated/api";
+import { httpRouter } from "convex/server";
+import { httpAction } from "./_generated/server";
+import { internal } from "./_generated/api";
 
-// The shared secret used to authorize file operations from the agent.
-// This is set in .env.local as AGENT_API_SECRET and verified here.
-const AGENT_API_SECRET = process.env.AGENT_API_SECRET ?? "";
+const http = httpRouter();
 
-if (!AGENT_API_SECRET) {
-  throw new Error(
-    "AGENT_API_SECRET must be set in the environment for protected file routes.",
-  );
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8" },
+  });
 }
 
-// ---- Internal queries ----
-
-/**
- * Internal: List files owned by a user, capped at 50 results.
- * Used by the agent to list available files.
- */
-export const listFiles = internalQuery(async (ctx) => {
-  const results = await ctx.db
-    .select("files")
-    .filter("ownerId", "=", ctx.env.AGENT_OWNER_ID ?? "")
-    .limit(50)
-    .collect();
-
-  return results.map((f) => ({
-    id: f._id,
-    title: f.title,
-    category: f.category,
-    tags: f.tags,
-  }));
-});
-
-/**
- * Internal: Read a file's content by ID, verified against owner.
- * Used by the agent to read a specific file.
- */
-export const readFile = internalQuery(async (ctx, fileId: string) => {
-  const file = await ctx.db.get(fileId);
-
-  if (file.ownerId !== ctx.env.AGENT_OWNER_ID ?? "") {
-    throw new Error("Unauthorized: file does not belong to user.");
+export function timingSafeEqual(a: string, b: string): boolean {
+  const maxLen = Math.max(a.length, b.length);
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < maxLen; i++) {
+    const codeA = i < a.length ? a.charCodeAt(i) : 0;
+    const codeB = i < b.length ? b.charCodeAt(i) : 0;
+    diff |= codeA ^ codeB;
   }
+  return diff === 0;
+}
 
-  return {
-    id: file._id,
-    title: file.title,
-    category: file.category,
-    tags: file.tags,
-    content: file.content,
-  };
-});
-
-/**
- * Internal: Search files by content query, capped at 20 results.
- * Used by the agent to search file contents.
- */
-export const searchFiles = internalQuery(
-  async (ctx, query: string) => {
-    const results = await ctx.db
-      .select("files")
-      .filter("ownerId", "=", ctx.env.AGENT_OWNER_ID ?? "")
-      .limit(20)
-      .collect();
-
-    // Filter locally by content containing the query (case-insensitive)
-    const matched = results.filter((f) =>
-      f.content.toLowerCase().includes(query.toLowerCase()),
-    );
-
-    return matched.map((f) => ({
-      id: f._id,
-      title: f.title,
-      category: f.category,
-      tags: f.tags,
-    }));
-  },
-);
-
-/**
- * Internal: Get stats about files (count per category).
- * Used by the agent for analytics.
- */
-export const getFileStats = internalQuery(async (ctx, ownerId: string) => {
-  const all = await ctx.db
-    .select("files")
-    .filter("ownerId", "=", ownerId)
-    .collect();
-
-  const categoryCounts: Record<string, number> = {};
-  let total = 0;
-
-  for (const f of all) {
-    total++;
-    categoryCounts[f.category] = (categoryCounts[f.category] || 0) + 1;
+export function extractAgentSecret(request: Request): string | null {
+  const header = request.headers.get("x-agent-secret");
+  if (header && header.trim()) return header.trim();
+  const auth = request.headers.get("authorization");
+  if (auth?.toLowerCase().startsWith("bearer ")) {
+    const token = auth.slice(7).trim();
+    if (token) return token;
   }
+  return null;
+}
 
-  return {
-    total,
-    categoryCounts,
-  };
+export function requireAgentSecret(
+  request: Request,
+  expected = process.env.AGENT_API_SECRET,
+): Response | null {
+  if (!expected) {
+    return json({ error: "Server misconfigured: AGENT_API_SECRET is not set." }, 500);
+  }
+  const provided = extractAgentSecret(request);
+  if (!provided || !timingSafeEqual(provided, expected)) {
+    return json({ error: "Unauthorized" }, 401);
+  }
+  return null;
+}
+
+async function readJsonBody(request: Request): Promise<Record<string, unknown>> {
+  try {
+    const value = await request.json();
+    if (value && typeof value === "object" && !Array.isArray(value)) {
+      return value as Record<string, unknown>;
+    }
+    return {};
+  } catch {
+    return {};
+  }
+}
+
+function parseFiniteLimit(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isFinite(value) ? value : undefined;
+}
+
+http.route({
+  path: "/files/search",
+  method: "POST",
+  handler: httpAction(async (ctx, request) => {
+    const authError = requireAgentSecret(request);
+    if (authError) return authError;
+
+    const body = await readJsonBody(request);
+    const query = typeof body.query === "string" ? body.query : "";
+    const category = typeof body.category === "string" ? body.category : undefined;
+    const limit = parseFiniteLimit(body.limit);
+
+    const results = await ctx.runQuery(internal.files.searchFiles, {
+      query,
+      category,
+      limit,
+    });
+
+    return json({ results });
+  }),
 });
 
-// ---- Internal mutation: seed dummy files ----
+http.route({
+  path: "/files/read",
+  method: "POST",
+  handler: httpAction(async (ctx, request) => {
+    const authError = requireAgentSecret(request);
+    if (authError) return authError;
 
-/**
- * Internal: Seed about 750 dummy files across categories.
- * Runs in batches; running it twice adds no duplicates (idempotent).
- * Uses known facts so the agent can answer questions against them.
- */
-export const seedDummyFiles = internalMutation(async (ctx) => {
-  const categories = [
-    "Science",
-    "Technology",
-    "History",
-    "Geography",
-    "Math",
-    "Literature",
-    "Art",
-  ];
-
-  // Known facts for testing - each fact maps to a file that will be created
-  const knownFacts = [
-    { category: "Science", fact: "The mitochondria is the powerhouse of the cell" },
-    { category: "Science", fact: "Water boils at 100 degrees Celsius at sea level" },
-    { category: "Science", fact: "The Earth orbits the Sun" },
-    { category: "Technology", fact: "Python was created by Guido van Rossum" },
-    { category: "Technology", fact: "The first website went live in 1991" },
-    { category: "Technology", fact: "Git was created by Linus Torvalds" },
-    { category: "History", fact: "The Titanic sank in 1912" },
-    { category: "History", fact: "World War II ended in 1945" },
-    { category: "History", fact: "The Magna Carta was signed in 1215" },
-    { category: "Geography", fact: "The Amazon River is in South America" },
-    { category: "Geography", fact: "Mount Everest is the highest mountain" },
-    { category: "Geography", fact: "The Nile is the longest river" },
-    { category: "Math", fact: "Pi is approximately 3.14159" },
-    { category: "Math", fact: "The square root of 64 is 8" },
-    { category: "Math", fact: "2 + 2 = 4" },
-    { category: "Literature", fact: "Hamlet is a play by William Shakespeare" },
-    { category: "Literature", fact: "1984 was written by George Orwell" },
-    { category: "Literature", fact: "The Great Gatsby is by F. Scott Fitzgerald" },
-    { category: "Art", fact: "The Mona Lisa was painted by Leonardo da Vinci" },
-    { category: "Art", fact: "Vincent van Gogh painted Starry Night" },
-    { category: "Art", fact: "Picasso co-founded Cubism" },
-  ];
-
-  // Seed in batches of 50 to avoid hitting limits
-  const batchSize = 50;
-  const totalFiles = 750;
-
-  for (let offset = 0; offset < totalFiles; offset += batchSize) {
-    const batchEnd = Math.min(offset + batchSize, totalFiles);
-    const batch: Array<{ title: string; category: string; content: string }> = [];
-
-    for (let i = offset; i < batchEnd; i++) {
-      // Cycle through known facts and categories
-      const factIndex = i % knownFacts.length;
-      const category = categories[i % categories.length];
-      const fact = knownFacts[factIndex];
-
-      // Generate a unique title
-      const title = `Dummy File ${i + 1}: ${fact.fact}`;
-
-      batch.push({
-        title,
-        category,
-        content: fact.fact,
-        ownerId: "user_1", // Will be set per user in practice; using a placeholder
-      });
+    const body = await readJsonBody(request);
+    const fileId = typeof body.fileId === "string" ? body.fileId.trim() : "";
+    if (!fileId) {
+      return json({ error: "fileId is required" }, 400);
     }
 
-    // Insert batch
-    for (const file of batch) {
-      await ctx.db.insert("files", {
-        title: file.title,
-        category: file.category,
-        tags: [], // Will be populated later if needed
-        content: file.content,
-        ownerId: file.ownerId,
-      });
+    const file = await ctx.runQuery(internal.files.readFile, { fileId });
+    if (!file) {
+      return json({ error: "File not found" }, 404);
     }
-  }
+    return json({ file });
+  }),
 });
+
+http.route({
+  path: "/files/list",
+  method: "POST",
+  handler: httpAction(async (ctx, request) => {
+    const authError = requireAgentSecret(request);
+    if (authError) return authError;
+
+    const body = await readJsonBody(request);
+    const category = typeof body.category === "string" ? body.category : undefined;
+    const limit = parseFiniteLimit(body.limit);
+
+    const files = await ctx.runQuery(internal.files.listFiles, {
+      category,
+      limit,
+    });
+
+    return json({ files });
+  }),
+});
+
+http.route({
+  path: "/files/stats",
+  method: "POST",
+  handler: httpAction(async (ctx, request) => {
+    const authError = requireAgentSecret(request);
+    if (authError) return authError;
+
+    const stats = await ctx.runQuery(internal.files.stats, {});
+    return json(stats);
+  }),
+});
+
+export default http;

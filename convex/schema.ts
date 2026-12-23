@@ -7,8 +7,15 @@ export default defineSchema({
     category: v.string(),
     tags: v.array(v.string()),
     content: v.string(),
-    ownerId: v.string(),
   })
-    .index("by_owner", ["ownerId"])
-    .index("by_category", ["category"]),
+    .index("by_category", ["category"])
+    .index("by_title", ["title"])
+    .searchIndex("search_content", {
+      searchField: "content",
+      filterFields: ["category"],
+    }),
+  fileStats: defineTable({
+    category: v.string(),
+    count: v.number(),
+  }).index("by_category", ["category"]),
 });
