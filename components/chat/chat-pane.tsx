@@ -7,6 +7,7 @@ import { signInEnding, useEveAgent, type EveMessagePart } from "eve/react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { VantaLogo } from "../vanta-logo";
+import { ChatMarkdown } from "./chat-markdown";
 import { ToolCallCard } from "./tool-call-card";
 
 const SAMPLE_PROMPTS = [
@@ -330,27 +331,32 @@ export function ChatPane({
                   </header>
                   {message.parts.map((part, index) => {
                     if (part.type === "text") {
-                      return (
+                      return isUser ? (
                         <p
                           key={part.id ?? index}
                           className="whitespace-pre-wrap leading-relaxed"
                         >
                           {part.text}
                         </p>
+                      ) : (
+                        <ChatMarkdown
+                          key={part.id ?? index}
+                          text={part.text}
+                        />
                       );
                     }
                     if (part.type === "reasoning") {
                       return (
                         <details
                           key={part.id ?? index}
-                          className="my-1 rounded-lg border border-zinc-200/80 bg-zinc-50 px-3 py-1.5 text-xs text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400"
+                          className="my-1 rounded-lg border border-border bg-muted/40 px-3 py-1.5 text-xs text-muted-foreground"
                         >
                           <summary className="cursor-pointer font-medium">
                             Reasoning
                           </summary>
-                          <p className="mt-1.5 whitespace-pre-wrap leading-relaxed">
-                            {part.text}
-                          </p>
+                          <div className="mt-1.5">
+                            <ChatMarkdown text={part.text} />
+                          </div>
                         </details>
                       );
                     }
