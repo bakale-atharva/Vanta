@@ -1,6 +1,6 @@
+import { ChatShell } from "@/components/chat/chat-shell";
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
-import { QuickChat } from "./quick-chat";
 
 export default async function ChatPage() {
   const { userId, has } = await auth();
@@ -14,8 +14,8 @@ export default async function ChatPage() {
   }
 
   return (
-    <main className="flex flex-1 flex-col">
-      <QuickChat />
+    <main className="flex h-[calc(100dvh-3.5rem)] min-h-0 flex-col overflow-hidden">
+      <ChatShell />
     </main>
   );
 }
