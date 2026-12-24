@@ -41,7 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col bg-background text-foreground">
         <ClerkProvider>
           <ConvexClientProvider>
-            <header className="flex items-center justify-between gap-4 border-b border-black/[.08] bg-white px-4 py-3 sm:px-6 dark:border-white/[.145] dark:bg-black">
+            <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-black/[.08] bg-white px-4 sm:px-6 dark:border-white/[.145] dark:bg-black">
               <div className="flex items-center gap-6">
                 <Link
                   href="/"
