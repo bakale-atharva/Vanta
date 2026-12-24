@@ -8,11 +8,11 @@ export default function PricingPage() {
         <h1 className="text-3xl font-semibold tracking-tight">
           Upgrade to Vanta Pro
         </h1>
-        <p className="mt-3 text-zinc-600 dark:text-zinc-400">
+        <p className="mt-3 text-muted-foreground">
           Vanta Pro unlocks the data assistant. Cancel anytime.
         </p>
       </div>
-      <Suspense fallback={<p className="text-sm text-zinc-500">Loading plans…</p>}>
+      <Suspense fallback={<p className="text-sm text-muted-foreground">Loading plans…</p>}>
         <PricingTable newSubscriptionRedirectUrl="/chat" />
       </Suspense>
     </main>

@@ -28,12 +28,12 @@ export function ToolCallCard({
 
   const stateBadgeClass =
     part.state === "completed"
-      ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+      ? "bg-success-soft text-success"
       : part.state === "failed" ||
           part.state === "rejected" ||
           part.state === "cancelled"
-        ? "bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300"
-        : "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300";
+        ? "bg-destructive-soft text-destructive"
+        : "bg-accent text-accent-foreground";
 
   const isWorking =
     part.state === "streaming" ||
@@ -43,42 +43,40 @@ export function ToolCallCard({
   return (
     <details
       open={isWorking || part.error !== undefined}
-      className="my-2 rounded-lg border border-zinc-200 bg-zinc-50/80 px-3 py-2 text-xs text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-300"
+      className="my-2 rounded-xl border border-border bg-muted/50 px-3 py-2 text-xs text-muted-foreground"
     >
       <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-mono">
         <span className="truncate">
-          <span className="text-zinc-400 dark:text-zinc-500">tool/</span>
-          <strong className="font-semibold text-zinc-900 dark:text-zinc-100">
-            {part.name}
-          </strong>
+          <span className="opacity-60">tool/</span>
+          <strong className="font-semibold text-foreground">{part.name}</strong>
           {part.label && part.label !== part.name ? (
-            <span className="ml-1.5 font-sans text-zinc-500 dark:text-zinc-400">
+            <span className="ml-1.5 font-sans text-muted-foreground">
               — {part.label}
             </span>
           ) : null}
         </span>
         <span
-          className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider ${stateBadgeClass}`}
+          className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider ${stateBadgeClass}`}
         >
           {part.state}
         </span>
       </summary>
       {inputText ? (
         <div className="mt-2">
-          <div className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+          <div className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
             Input
           </div>
-          <pre className="max-h-40 overflow-auto rounded border border-zinc-200/70 bg-white p-2 font-mono text-[11px] dark:border-zinc-800 dark:bg-zinc-950">
+          <pre className="max-h-40 overflow-auto rounded-lg border border-border bg-card p-2 font-mono text-[11px] text-foreground">
             {inputText}
           </pre>
         </div>
       ) : null}
       {outputText ? (
         <div className="mt-2">
-          <div className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+          <div className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
             {part.error !== undefined ? "Error" : "Output"}
           </div>
-          <pre className="max-h-48 overflow-auto rounded border border-zinc-200/70 bg-white p-2 font-mono text-[11px] dark:border-zinc-800 dark:bg-zinc-950">
+          <pre className="max-h-48 overflow-auto rounded-lg border border-border bg-card p-2 font-mono text-[11px] text-foreground">
             {outputText}
           </pre>
         </div>

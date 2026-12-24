@@ -85,15 +85,15 @@ export function ChatSidebar({
   }
 
   const sidebarContent = (
-    <div className="flex h-full flex-col bg-zinc-50 dark:bg-zinc-950">
-      <div className="flex items-center justify-between gap-2 border-b border-zinc-200 px-3 py-3 dark:border-zinc-800">
+    <div className="flex h-full flex-col bg-card">
+      <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-3">
         <button
           type="button"
           onClick={() => {
             onNewChat();
             onCloseMobile();
           }}
-          className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-zinc-900 px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-zinc-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+          className="flex flex-1 items-center justify-center gap-2 rounded-full bg-primary px-3 py-2 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
         >
           <span aria-hidden="true">+</span>
           <span>New chat</span>
@@ -102,7 +102,7 @@ export function ChatSidebar({
           type="button"
           onClick={onCloseMobile}
           aria-label="Close sidebar"
-          className="rounded-lg border border-zinc-200 px-2.5 py-2 text-xs text-zinc-600 hover:bg-zinc-100 md:hidden dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-900"
+          className="rounded-full border border-border px-2.5 py-1.5 text-xs text-muted-foreground hover:bg-muted md:hidden"
         >
           Close
         </button>
@@ -111,7 +111,7 @@ export function ChatSidebar({
       {sidebarError ? (
         <div
           role="alert"
-          className="mx-3 mt-2 rounded-md border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+          className="mx-3 mt-2 rounded-lg border border-destructive/30 bg-destructive-soft px-2.5 py-1.5 text-xs text-destructive"
         >
           {sidebarError}
         </div>
@@ -123,12 +123,12 @@ export function ChatSidebar({
       >
         {chats === undefined ? (
           <div className="space-y-2 px-2">
-            <div className="h-8 animate-pulse rounded-lg bg-zinc-200/70 dark:bg-zinc-800/70" />
-            <div className="h-8 animate-pulse rounded-lg bg-zinc-200/70 dark:bg-zinc-800/70" />
-            <div className="h-8 animate-pulse rounded-lg bg-zinc-200/70 dark:bg-zinc-800/70" />
+            <div className="h-8 animate-pulse rounded-lg bg-muted" />
+            <div className="h-8 animate-pulse rounded-lg bg-muted" />
+            <div className="h-8 animate-pulse rounded-lg bg-muted" />
           </div>
         ) : chats.length === 0 ? (
-          <p className="px-3 py-4 text-xs text-zinc-500 dark:text-zinc-400">
+          <p className="px-3 py-4 text-xs text-muted-foreground">
             No saved chats yet. Send a message to start one.
           </p>
         ) : (
@@ -145,7 +145,7 @@ export function ChatSidebar({
                     event.preventDefault();
                     void commitRename(chat._id);
                   }}
-                  className="flex items-center gap-1 rounded-lg border border-zinc-300 bg-white px-2 py-1.5 dark:border-zinc-700 dark:bg-zinc-900"
+                  className="flex items-center gap-1 rounded-lg border border-border-strong bg-background px-2 py-1.5"
                 >
                   <input
                     ref={editInputRef}
@@ -160,12 +160,12 @@ export function ChatSidebar({
                     maxLength={80}
                     disabled={isBusy}
                     aria-label="Chat title"
-                    className="min-w-0 flex-1 bg-transparent text-xs text-zinc-900 outline-none dark:text-zinc-100"
+                    className="min-w-0 flex-1 bg-transparent text-xs text-foreground outline-none"
                   />
                   <button
                     type="submit"
                     disabled={isBusy || draftTitle.trim().length === 0}
-                    className="rounded px-1.5 py-0.5 text-[11px] font-medium text-zinc-700 hover:bg-zinc-100 disabled:opacity-40 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                    className="rounded px-1.5 py-0.5 text-[11px] font-medium text-primary hover:bg-accent disabled:opacity-40"
                   >
                     Save
                   </button>
@@ -178,14 +178,14 @@ export function ChatSidebar({
                 key={chat._id}
                 className={`group flex items-center gap-1 rounded-lg px-2 py-1.5 transition-colors ${
                   isActive
-                    ? "bg-zinc-200/80 text-zinc-950 dark:bg-zinc-800 dark:text-zinc-50"
-                    : "text-zinc-700 hover:bg-zinc-200/50 dark:text-zinc-300 dark:hover:bg-zinc-900"
+                    ? "bg-accent text-accent-foreground"
+                    : "text-foreground/80 hover:bg-muted hover:text-foreground"
                 }`}
               >
                 <Link
                   href={`/chat/${encodeURIComponent(chat.sessionId)}`}
                   onClick={onCloseMobile}
-                  className="min-w-0 flex-1 truncate rounded px-1 py-0.5 text-xs font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500"
+                  className="min-w-0 flex-1 truncate rounded px-1 py-0.5 text-xs font-medium"
                   title={chat.title}
                 >
                   {chat.title}
@@ -199,7 +199,7 @@ export function ChatSidebar({
                       setDraftTitle(chat.title);
                     }}
                     aria-label={`Rename ${chat.title}`}
-                    className="rounded px-1.5 py-0.5 text-[11px] text-zinc-500 hover:bg-zinc-300/60 hover:text-zinc-900 disabled:opacity-40 dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-zinc-100"
+                    className="rounded px-1.5 py-0.5 text-[11px] text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-40"
                   >
                     Rename
                   </button>
@@ -208,7 +208,7 @@ export function ChatSidebar({
                     disabled={isBusy}
                     onClick={() => void handleDelete(chat)}
                     aria-label={`Delete ${chat.title}`}
-                    className="rounded px-1.5 py-0.5 text-[11px] text-zinc-500 hover:bg-red-100 hover:text-red-700 disabled:opacity-40 dark:text-zinc-400 dark:hover:bg-red-950/60 dark:hover:text-red-300"
+                    className="rounded px-1.5 py-0.5 text-[11px] text-muted-foreground hover:bg-destructive-soft hover:text-destructive disabled:opacity-40"
                   >
                     Delete
                   </button>
@@ -225,7 +225,7 @@ export function ChatSidebar({
     <>
       <aside
         aria-label="Conversations"
-        className="hidden w-72 shrink-0 border-r border-zinc-200 md:block dark:border-zinc-800"
+        className="hidden w-72 shrink-0 border-r border-border md:block"
       >
         {sidebarContent}
       </aside>
@@ -237,7 +237,7 @@ export function ChatSidebar({
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <aside className="relative z-10 h-full w-72 max-w-[85vw] border-r border-zinc-200 shadow-xl dark:border-zinc-800">
+          <aside className="relative z-10 h-full w-72 max-w-[85vw] border-r border-border shadow-xl">
             {sidebarContent}
           </aside>
         </div>
