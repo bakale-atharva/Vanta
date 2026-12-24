@@ -158,7 +158,7 @@ export function VantaAgentPreview() {
         className="absolute -inset-6 -z-10 rounded-[2.5rem] bg-gradient-to-br from-primary/20 via-transparent to-primary/10 blur-2xl"
       />
 
-      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-[0_30px_80px_-30px_rgba(76,29,149,0.35)]">
+      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-[0_30px_80px_-30px_rgba(180,130,20,0.22)]">
         <div className="flex items-center justify-between border-b border-border px-5 py-3">
           <div className="flex items-center gap-2 text-sm font-semibold tracking-tight">
             <span className="relative flex size-2">

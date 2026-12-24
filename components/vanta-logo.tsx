@@ -44,8 +44,8 @@ export function VantaLogo({
           strokeWidth="2"
         />
         <path d="M15 17L32 49L38.4 36.8L27.8 17H15Z" fill="#fafafa" />
-        <path d="M49 17H36.2L32 25L38.4 36.8L49 17Z" fill="#a78bfa" />
-        <circle cx="32" cy="17" r="2.9" fill="#8b5cf6" />
+        <path d="M49 17H36.2L32 25L38.4 36.8L49 17Z" fill="#fcd34d" />
+        <circle cx="32" cy="17" r="2.9" fill="#f59e0b" />
       </svg>
       {showWordmark ? (
         <span className={`${wordmarkClass} text-foreground`}>Vanta</span>
