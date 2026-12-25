@@ -9,6 +9,9 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
+import { ConvexClientProvider } from "@/components/convex-client-provider";
+import { Button } from "@/components/ui/button";
+import { VantaLogo } from "@/components/vanta-logo";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -22,8 +25,12 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Vanta",
-  description: "Vanta — your personal data assistant.",
+  title: {
+    default: "Vanta — Pro Data & Research Assistant",
+    template: "%s · Vanta",
+  },
+  description:
+    "Private AI assistant with full-text search across curated Convex records, gated by Clerk Pro.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -32,42 +39,67 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="flex min-h-full flex-col bg-background text-foreground">
         <ClerkProvider>
-          <header className="flex items-center justify-between border-b border-black/[.08] bg-white px-6 py-4 dark:border-white/[.145] dark:bg-black">
-            <Link
-              href="/"
-              className="text-lg font-semibold tracking-tight text-black dark:text-zinc-50"
-            >
-              Vanta
-            </Link>
-            <Suspense fallback={<div aria-hidden="true" className="h-9 w-28" />}>
-              <Show when="signed-out">
-                <div className="flex items-center gap-2">
-                  <SignInButton>
-                    <button
-                      type="button"
-                      className="rounded-full px-4 py-2 text-sm font-medium text-black transition-colors hover:bg-black/[.04] dark:text-zinc-50 dark:hover:bg-white/[.08]"
+          <ConvexClientProvider>
+            <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center justify-between gap-4 border-b border-border bg-background/85 px-4 backdrop-blur sm:px-6">
+              <div className="flex items-center gap-6">
+                <Link
+                  href="/"
+                  className="rounded-md focus:outline-none"
+                >
+                  <VantaLogo size="md" />
+                </Link>
+                <nav
+                  aria-label="Primary"
+                  className="hidden items-center gap-1 text-sm sm:flex"
+                >
+                  <Link
+                    href="/chat"
+                    className="inline-flex h-9 items-center rounded-full px-3 font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  >
+                    Chat
+                  </Link>
+                  <Link
+                    href="/pricing"
+                    className="inline-flex h-9 items-center rounded-full px-3 font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  >
+                    Pricing
+                  </Link>
+                </nav>
+              </div>
+              <Suspense fallback={<div aria-hidden="true" className="h-9 w-28" />}>
+                <Show when="signed-out">
+                  <div className="flex items-center gap-2">
+                    <SignInButton>
+                      <Button variant="ghost" size="sm">
+                        Sign in
+                      </Button>
+                    </SignInButton>
+                    <SignUpButton>
+                      <Button variant="primary" size="sm">
+                        Sign up
+                      </Button>
+                    </SignUpButton>
+                  </div>
+                </Show>
+                <Show when="signed-in">
+                  <div className="flex items-center gap-3">
+                    <Button
+                      asChild
+                      variant="secondary"
+                      size="sm"
+                      className="h-8 px-3 text-xs sm:hidden"
                     >
-                      Sign in
-                    </button>
-                  </SignInButton>
-                  <SignUpButton>
-                    <button
-                      type="button"
-                      className="rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc]"
-                    >
-                      Sign up
-                    </button>
-                  </SignUpButton>
-                </div>
-              </Show>
-              <Show when="signed-in">
-                <UserButton />
-              </Show>
-            </Suspense>
-          </header>
-          {children}
+                      <Link href="/chat">Chat</Link>
+                    </Button>
+                    <UserButton />
+                  </div>
+                </Show>
+              </Suspense>
+            </header>
+            {children}
+          </ConvexClientProvider>
         </ClerkProvider>
       </body>
     </html>
