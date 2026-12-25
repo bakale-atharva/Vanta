@@ -90,6 +90,25 @@ pnpm build
 
 Preview the production build locally with `pnpm build && pnpm start`.
 
+## Verification (Phase 5)
+
+Verified locally on 25 Dec 2026 against the development Clerk instance, the Convex dev deployment, and the free OpenRouter key:
+
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` (50 tests), and `pnpm build` pass; the diff contains no secrets.
+- **Gate:** direct `POST /eve/v1/session` calls return `401` signed out or with an invalid token, `403 {"code":"pro_plan_required"}` for a free user, and `202` for a Pro user. Cancelling Pro with `endNow: true` drops the fresh Clerk token to `u:free_user` on the next refresh: `/chat` redirects to `/pricing`, Eve returns `403`, and even an existing session stream is refused.
+- **Isolation:** two Pro test users only see their own saved chats; opening another user's `/chat/[sessionId]` shows "Conversation not found", and cross-user Eve stream/message/cancel/clear requests are rejected.
+- **Agent:** general chat, single-file search/read, a multi-file question with citations, and a no-match search all behaved correctly using the free OpenRouter model.
+- **Cost:** OpenRouter key usage is `$0` (`is_free_tier: true`), Convex deployment usage shows `0 dollars` AI Gateway and well within free-tier caps, and no Vercel AI Gateway or Sandbox resources are configured or used. The Vercel team is on Hobby; the optional preview deploy was skipped because the Vercel CLI is not installed.
+- **Browser:** sign-in, test-checkout upgrade, chat, refresh, rename, resume, delete, and mobile (390×844) flows passed with no horizontal overflow. Clerk's headless sign-up bot check (`/sign-up/protect-check`) blocked automated sign-up, so the approved test user was created with the Clerk CLI and the sign-in/upgrade flow was verified instead.
+
+### Cancelling Pro
+
+Clerk Billing's `cancelSubscriptionItem` schedules cancellation for the end of the current billing period by default, so the user keeps Pro features until then. To end access immediately during testing, pass `{ endNow: true }` with `@clerk/backend` (or `DELETE /v1/billing/subscription_items/{id}?end_now=true`). The app fetches a fresh token before every request; once the Clerk plan claim drops to `u:free_user`, the gate rejects new and existing Eve requests without waiting for a page reload.
+
+### Local dependency note
+
+Running `pnpm frontend` may make Eve dev auto-install its optional `just-bash` engine as a dev dependency (and add its ignored optional dependencies to `pnpm-workspace.yaml`). Vanta keeps `defaultTools: false` and never enables sandbox tools, so `just-bash` is only local tooling and does not call a paid service.
+
 ## Zero-billing rules
 
 Vanta is designed to cost nothing beyond free tiers:
